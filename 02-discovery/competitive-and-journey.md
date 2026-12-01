@@ -17,12 +17,4 @@ Wait for the dispatcher to update the board by hand. The dispatcher has to recon
 - **Core frustration, the exact moment the process feels most “broken”:** The moment a driver finishes a delivery at the doorstep, one-handed and often in the rain, and the app demands three taps across three screens to mark it done, so they text the dispatcher instead.
 - **The evidence, a specific quote or behavior from the research that proves this:** it happens on every stop, and it's where the driver stops using RouteLogic as the system of record (UXR-01, BUG-2055).
 Backing behavior: BUG-2055 (High) confirms "Mark delivered" takes 3 taps across 3 screens with no single-tap option. It is logged as the top frontline complaint driving off-platform workarounds.
-- **Your journey map, a shareable link, or the map file you committed (e.g. journey-map.html):** _(not filled in)_
-
-
-  </section>
-
-  <p class="foot">Future-state steps are proposed design concepts, not research findings. Evidence tags refer to the sample user research notes and bug reports.</p>
-</div>
-</body>
-</html>
+- **Your journey map, a shareable link, or the map file you committed (e.g. journey-map.html):** 02-discovery/journey-map.md
