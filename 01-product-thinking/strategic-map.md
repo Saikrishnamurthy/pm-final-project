@@ -12,6 +12,13 @@
 
 Here is the first half of the map, covering users, friction and feature ideas.
 
+<img width="1266" height="1133" alt="image" src="https://github.com/user-attachments/assets/a856ab16-e758-4f01-8a46-b5323e1fc537" />
+
+Sorting feature ideas into quick wins, big bets, and fill-ins
+<img width="1266" height="1009" alt="image" src="https://github.com/user-attachments/assets/7bbd0976-9dfd-4a86-8709-21f1f58d2f2f" />
+
+
+
 The four amber flags are the tensions worth debating in the sprint. The first is the biggest.
 
 1. **Simplify vs. enterprise depth.** Role-based views are the usual compromise, but they cost engineering effort, and the admin reporting is the reason customers bought RouteLogic (UXR-10). The debate is whether "simple" means hiding features or removing them.
