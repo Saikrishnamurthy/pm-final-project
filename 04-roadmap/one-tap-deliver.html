@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-Tap Deliver · RouteLogic prototype</title>
+<meta name="description" content="Offline prototype: mark a stop delivered with one tap, with an 8-second undo.">
+<style>
+  :root{
+    --background:#ffffff;
+    --foreground:#010218;
+    --primary:#0f172b;
+    --primary-foreground:#f8fafc;
+    --secondary:#f1f5f9;
+    --secondary-foreground:#0f172b;
+    --muted:#f1f5f9;
+    --muted-foreground:#62748e;
+    --border:#e2e8f0;
+    --success:#02893e;
+    --success-foreground:#fcfcfc;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--muted);
+    color:var(--foreground);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+  }
+  .phone{
+    width:390px;
+    min-height:844px;
+    background:var(--background);
+    display:flex;
+    flex-direction:column;
+    box-shadow:0 1px 3px rgba(0,0,0,.12);
+  }
+  .banner{
+    background:var(--secondary);
+    color:var(--muted-foreground);
+    text-align:center;
+    font-size:12px;
+    padding:4px 8px;
+  }
+  .screen{flex:1;display:flex;flex-direction:column;padding:20px}
+  h1{font-size:24px;margin:0;font-weight:700}
+  .sub{color:var(--muted-foreground);margin:4px 0 0}
+  ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;flex:1}
+  li{
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  li.current{border:2px solid var(--primary);background:var(--secondary)}
+  .name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .addr{font-size:14px;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+  .tag{font-size:12px;color:var(--primary);margin-left:8px;font-weight:600}
+  .chip{
+    flex-shrink:0;font-size:12px;font-weight:600;border-radius:999px;
+    padding:4px 12px;background:var(--secondary);color:var(--secondary-foreground);
+  }
+  .chip.done{background:var(--success);color:var(--success-foreground)}
+  .spacer{flex:1}
+  button{
+    font:inherit;cursor:pointer;border-radius:12px;border:0;
+    min-height:56px;width:100%;font-weight:600;
+  }
+  button:disabled{opacity:.6;cursor:default}
+  .btn-primary{background:var(--primary);color:var(--primary-foreground);font-size:18px}
+  .btn-deliver{
+    background:var(--success);color:var(--success-foreground);
+    min-height:80px;border-radius:16px;font-size:24px;font-weight:700;
+  }
+  .btn-deliver:active{transform:scale(.98)}
+  .btn-undo{
+    background:transparent;border:2px solid var(--primary);color:var(--primary);
+    font-weight:600;text-align:center;
+  }
+  .bar{margin:8px 16px 0;height:4px;border-radius:2px;background:var(--muted);overflow:hidden}
+  .bar > i{display:block;height:100%;background:var(--primary)}
+  .undo-block{margin-bottom:12px}
+  .undo-block p{font-size:14px;text-align:center;margin:0 0 8px}
+  .back{
+    align-self:flex-start;background:none;border:0;color:var(--primary);
+    text-decoration:underline;min-height:0;width:auto;padding:4px 0;font-size:16px;
+  }
+  .stop-head p.kicker{font-size:14px;color:var(--muted-foreground);margin:24px 0 0}
+  .stop-head h1{font-size:30px;margin-top:4px}
+  .stop-head .addr{font-size:18px;color:var(--foreground);margin-top:8px;white-space:normal}
+  .note{background:var(--secondary);border-radius:12px;padding:16px;margin-top:16px}
+  .note .label{font-size:12px;text-transform:uppercase;color:var(--muted-foreground);margin:0}
+  .note p{margin:4px 0 0}
+  .done-screen{text-align:center}
+  .check{
+    width:96px;height:96px;border-radius:999px;background:var(--success);
+    color:var(--success-foreground);font-size:48px;display:flex;
+    align-items:center;justify-content:center;margin:0 auto;
+  }
+  .done-screen h1{font-size:30px;margin-top:24px}
+  .done-screen .when{font-size:18px;margin:8px 0 0}
+  .done-screen .sim{font-size:12px;color:var(--muted-foreground);margin:8px 0 0}
+  .done-screen .locked{font-size:14px;color:var(--muted-foreground);margin:16px 0 0}
+  .actions{display:flex;flex-direction:column;gap:12px}
+  .complete{
+    text-align:center;font-weight:600;color:var(--success);padding:16px 0;margin:0;
+  }
+  .footer{
+    font-size:11px;color:var(--muted-foreground);text-align:center;padding:8px;
+    background:var(--secondary);
+  }
+  .footer a{color:var(--primary)}
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="banner">Prototype · sample data · dispatcher sync simulated</div>
+    <div id="app" style="flex:1;display:flex;flex-direction:column"></div>
+    <div class="footer">Offline file · reload the page to restart the route</div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SAMPLE = [
+    { id: 1, name: "Sample Stop A", address: "100 Example St (sample)", note: "2 boxes · leave at front door", status: "Pending", deliveredAt: null },
+    { id: 2, name: "Sample Stop B", address: "200 Demo Ave (sample)", note: "1 envelope · signature not required", status: "Pending", deliveredAt: null },
+    { id: 3, name: "Sample Stop C", address: "300 Test Rd (sample)", note: "3 boxes · side entrance", status: "Pending", deliveredAt: null },
+    { id: 4, name: "Sample Stop D", address: "400 Mock Blvd (sample)", note: "1 box · fragile", status: "Pending", deliveredAt: null }
+  ];
+
+  var UNDO_MS = 8000;
+  var SETTLE_MS = 700;
+
+  var stops = SAMPLE.map(function (s) { return Object.assign({}, s); });
+  var screen = "route";
+  var activeId = null;
+  var undo = null;      // { id, until }
+  var settleUntil = 0;  // taps ignored until this time
+  var now = Date.now();
+  var locked = false;   // repeated taps on Delivered count as one completion
+
+  var app = document.getElementById("app");
+  var timer = null;
+
+  function fmt(t) {
+    return new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+  function nextPending() {
+    for (var i = 0; i < stops.length; i++) if (stops[i].status === "Pending") return stops[i];
+    return null;
+  }
+  function find(id) {
+    for (var i = 0; i < stops.length; i++) if (stops[i].id === id) return stops[i];
+    return null;
+  }
+  function deliveredCount() {
+    var n = 0;
+    for (var i = 0; i < stops.length; i++) if (stops[i].status === "Delivered") n++;
+    return n;
+  }
+  function remainingSeconds() {
+    return undo ? Math.max(0, Math.ceil((undo.until - now) / 1000)) : 0;
+  }
+  function settled() {
+    return !settleUntil || now >= settleUntil;
+  }
+
+  // ---- actions -------------------------------------------------------------
+
+  function openStop() {
+    var s = nextPending();
+    if (!s) return;
+    locked = false;
+    activeId = s.id;
+    screen = "stop";
+    render();
+  }
+
+  function deliver() {
+    var active = find(activeId);
+    if (locked || !active || active.status === "Delivered") return;
+    locked = true;
+    var t = Date.now();
+    active.status = "Delivered";
+    active.deliveredAt = t;
+    undo = { id: active.id, until: t + UNDO_MS };
+    settleUntil = t + SETTLE_MS;
+    now = t;
+    screen = "done";
+    render();
+  }
+
+  function doUndo() {
+    if (!undo || Date.now() >= undo.until || !settled()) return;
+    var s = find(undo.id);
+    if (s) { s.status = "Pending"; s.deliveredAt = null; }
+    activeId = undo.id;
+    undo = null;
+    settleUntil = 0;
+    locked = false;
+    screen = "stop";
+    render();
+  }
+
+  function backToRoute() {
+    if (!settled()) return;
+    screen = "route";
+    render();
+  }
+
+  // ---- rendering -----------------------------------------------------------
+
+  function undoHtml() {
+    if (!undo) return "";
+    var pct = Math.max(0, Math.min(100, ((undo.until - now) / UNDO_MS) * 100));
+    var dis = settled() ? "" : " disabled";
+    return (
+      '<div class="undo-block">' +
+        (screen === "route"
+          ? '<p>' + esc(find(undo.id).name) + ' just delivered</p>'
+          : "") +
+        '<button class="btn-undo" data-act="undo"' + dis + ' id="undoBtn">' +
+          'Undo (' + remainingSeconds() + 's)' +
+          '<div class="bar"><i id="undoBar" style="width:' + pct + '%"></i></div>' +
+        '</button>' +
+      '</div>'
+    );
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  function routeHtml() {
+    var np = nextPending();
+    var rows = stops.map(function (s) {
+      var current = np && s.id === np.id;
+      return (
+        '<li class="' + (current ? "current" : "") + '">' +
+          '<div style="min-width:0">' +
+            '<div class="name">' + esc(s.name) + (current ? '<span class="tag">Current</span>' : "") + '</div>' +
+            '<div class="addr">' + esc(s.address) + '</div>' +
+          '</div>' +
+          '<span class="chip ' + (s.status === "Delivered" ? "done" : "") + '">' + s.status + '</span>' +
+        '</li>'
+      );
+    }).join("");
+
+    return (
+      '<div class="screen">' +
+        '<h1>My Route</h1>' +
+        '<p class="sub">' + deliveredCount() + ' of ' + stops.length + ' stops delivered</p>' +
+        '<ul>' + rows + '</ul>' +
+        undoHtml() +
+        (np
+          ? '<button class="btn-primary" data-act="open">Open stop</button>'
+          : '<p class="complete">Route complete &#10003;</p>') +
+      '</div>'
+    );
+  }
+
+  function stopHtml() {
+    var s = find(activeId);
+    if (!s) return routeHtml();
+    return (
+      '<div class="screen">' +
+        '<button class="back" data-act="back">&#8592; Back</button>' +
+        '<div class="stop-head">' +
+          '<p class="kicker">Stop ' + s.id + ' of ' + stops.length + '</p>' +
+          '<h1>' + esc(s.name) + '</h1>' +
+          '<p class="addr">' + esc(s.address) + '</p>' +
+          '<div class="note"><p class="label">Package note</p><p>' + esc(s.note) + '</p></div>' +
+        '</div>' +
+        '<div class="spacer"></div>' +
+        '<button class="btn-deliver" data-act="deliver">Delivered</button>' +
+      '</div>'
+    );
+  }
+
+  function doneHtml() {
+    var s = find(activeId);
+    if (!s) return routeHtml();
+    var last = !nextPending();
+    return (
+      '<div class="screen done-screen">' +
+        '<div class="spacer"></div>' +
+        '<div class="check">&#10003;</div>' +
+        '<h1>' + (last ? "Route complete" : "Stop delivered") + '</h1>' +
+        '<p class="when">' + esc(s.name) + (s.deliveredAt ? ' · ' + fmt(s.deliveredAt) : '') + '</p>' +
+        '<p class="sim">Saved. Dispatcher update simulated.</p>' +
+        (undo ? "" : '<p class="locked">Completion locked</p>') +
+        '<div class="spacer"></div>' +
+        '<div class="actions">' +
+          undoHtml() +
+          '<button class="btn-primary" data-act="route"' + (settled() ? "" : " disabled") + '>Back to route</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function render() {
+    if (screen === "stop") app.innerHTML = stopHtml();
+    else if (screen === "done") app.innerHTML = doneHtml();
+    else app.innerHTML = routeHtml();
+    syncTimer();
+  }
+
+  // ---- countdown -----------------------------------------------------------
+
+  function syncTimer() {
+    if (undo && !timer) timer = setInterval(tick, 100);
+    if (!undo && timer) { clearInterval(timer); timer = null; }
+  }
+
+  function tick() {
+    now = Date.now();
+    if (undo && now >= undo.until) { undo = null; render(); return; }
+    if (settleUntil && now >= settleUntil) { settleUntil = 0; render(); return; }
+    var btn = document.getElementById("undoBtn");
+    var bar = document.getElementById("undoBar");
+    if (btn && undo) {
+      btn.firstChild.nodeValue = "Undo (" + remainingSeconds() + "s)";
+      if (bar) bar.style.width = Math.max(0, ((undo.until - now) / UNDO_MS) * 100) + "%";
+    }
+  }
+
+  app.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-act]");
+    if (!el || el.disabled) return;
+    var act = el.getAttribute("data-act");
+    if (act === "open") openStop();
+    else if (act === "deliver") deliver();
+    else if (act === "undo") doUndo();
+    else if (act === "back") { screen = "route"; render(); }
+    else if (act === "route") backToRoute();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
