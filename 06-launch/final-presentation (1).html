@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>My product, Product Management Foundations Final Project</title>
+<style>
+:root{
+  --bg:#07162C; --bg2:#0b1f3d; --fg:#ffffff; --muted:rgba(255,255,255,0.72); --faint:rgba(255,255,255,0.5);
+  --line:rgba(255,255,255,0.10); --card:rgba(255,255,255,0.045); --acc:#3b82f6; --col:#3b82f6;
+  --font:'Inter','Segoe UI',system-ui,-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%,color-mix(in srgb,var(--acc) 16%,transparent) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 40% at 92% 92%,rgba(168,139,250,0.10) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 35% at 4% 96%,rgba(34,211,238,0.07) 0%,transparent 60%)}
+h1,h2,h3,h4,p,ul{margin:0}
+a{color:var(--acc)}
+button{font:inherit;color:inherit}
+
+/* ---------- deck shell ---------- */
+.deck{position:relative}
+.slide{position:relative;min-height:100vh;min-height:100dvh;display:flex;justify-content:center;border-bottom:1px solid var(--line)}
+.js .deck{height:100vh;height:100dvh;overflow:hidden}
+.js .slide{position:absolute;inset:0;min-height:0;display:none;border:0}
+.js .slide.active{display:flex;animation:in .38s ease both}
+@keyframes in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.js .slide.active{animation:none}}
+.slide-in{position:relative;width:100%;max-width:1200px;height:100%;display:flex;flex-direction:column;padding:44px 56px 20px}
+.no-js .slide-in{height:auto;min-height:100vh}
+
+.sh{margin-bottom:22px;flex:none}
+.kicker{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--col);
+  background:color-mix(in srgb,var(--col) 13%,transparent);border:1px solid color-mix(in srgb,var(--col) 38%,transparent);
+  border-radius:999px;padding:5px 13px;margin-bottom:14px}
+.sh h2{font-size:clamp(26px,3.5vw,42px);font-weight:850;letter-spacing:-.015em;line-height:1.1}
+.sh .sub{margin-top:8px;font-size:clamp(15px,1.6vw,19px);font-weight:700;color:var(--col);letter-spacing:.01em}
+.sh::after{content:'';display:block;width:64px;height:3px;border-radius:3px;background:var(--col);margin-top:16px}
+
+.sb{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 10px 28px 0;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--col) 50%,transparent) transparent}
+.sb::-webkit-scrollbar{width:8px}
+.sb::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--col) 45%,transparent);border-radius:8px}
+.no-js .sb{overflow:visible}
+.sf{flex:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:11.5px;color:var(--faint);padding-top:12px;border-top:1px solid var(--line);letter-spacing:.04em}
+
+/* ---------- content blocks ---------- */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stack{display:grid;gap:14px}
+.wide{grid-column:1/-1}
+.qa{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--col);border-radius:12px;padding:16px 18px 15px}
+.q{font-size:12px;font-weight:700;line-height:1.45;color:var(--col);margin-bottom:9px}
+.a{font-size:15.5px;line-height:1.6}
+.a p{margin:0 0 9px}
+.a p:last-child{margin-bottom:0}
+.a strong{font-weight:750}
+.dense .a{font-size:14.5px;line-height:1.55}
+.dense .q{font-size:11.5px}
+.tight .a{font-size:13.5px;line-height:1.5}
+.tight .q{font-size:11px}
+.lead{font-size:clamp(17px,1.9vw,22px);line-height:1.55;font-weight:500}
+.block-title{font-size:12px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;color:var(--col);margin:22px 0 10px}
+.block-title:first-child{margin-top:0}
+.missing{color:var(--muted);font-style:italic}
+
+/* ---------- title slide ---------- */
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:30px}
+.badge{display:inline-block;font-size:11.5px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);
+  background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:999px;padding:7px 16px;margin-bottom:28px}
+.hero h1{font-size:clamp(46px,8vw,96px);font-weight:900;line-height:1.02;letter-spacing:-.02em;margin-bottom:34px;
+  background:linear-gradient(135deg,#ffffff 0%,var(--acc) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cta{display:inline-block;background:var(--acc);color:#07162C;text-decoration:none;padding:13px 28px;border-radius:999px;font-weight:800;font-size:15px;transition:transform .15s}
+.cta:hover{transform:translateY(-2px)}
+
+/* ---------- agenda ---------- */
+.lede{color:var(--muted);font-size:clamp(16px,1.7vw,19px);max-width:760px;margin:0 0 28px}
+.tile{display:block;width:100%;text-align:left;cursor:pointer;background:var(--card);border:1px solid color-mix(in srgb,var(--col) 40%,transparent);border-radius:14px;overflow:hidden;padding:0;transition:transform .15s,border-color .15s}
+.tile:hover,.tile:focus-visible{transform:translateY(-3px);border-color:var(--col);outline:none}
+.tile .th{padding:18px 20px;background:linear-gradient(135deg,color-mix(in srgb,var(--col) 22%,transparent),transparent 78%)}
+.tile .tn{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--col);margin-bottom:6px}
+.tile .tt{font-size:clamp(16px,1.6vw,20px);font-weight:800;line-height:1.25}
+
+/* ---------- roadmap table ---------- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;text-align:left;color:var(--col);padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap;background:rgba(255,255,255,.03)}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
+tr:last-child td{border-bottom:0}
+td.num{text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+td.feat{font-weight:700;min-width:210px}
+.pill{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.p-qw{background:rgba(52,211,153,.16);color:#6ee7b7}
+.p-mp{background:rgba(96,165,250,.18);color:#93c5fd}
+.p-fi{background:rgba(255,255,255,.12);color:#e5e7eb}
+.p-ts{background:rgba(248,113,113,.17);color:#fca5a5}
+.d-now{background:rgba(52,211,153,.16);color:#6ee7b7}
+.d-next{background:rgba(96,165,250,.18);color:#93c5fd}
+.d-later{background:rgba(255,255,255,.12);color:#e5e7eb}
+.d-cut{background:rgba(248,113,113,.17);color:#fca5a5}
+
+/* ---------- lanes ---------- */
+.lane{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--lc,var(--col));border-radius:12px;padding:14px 14px 10px}
+.lane h4{font-size:12px;font-weight:850;letter-spacing:.06em;color:var(--lc,var(--col));margin-bottom:12px;line-height:1.35}
+.lane ul{list-style:none;padding:0;display:grid;gap:10px}
+.lane li{font-size:13.5px;line-height:1.5;background:rgba(255,255,255,.04);border-radius:8px;padding:10px 11px}
+.lane li strong{display:block;font-size:14px;margin-bottom:3px}
+
+/* ---------- timeline ---------- */
+.phase{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;position:relative}
+.phase::before{content:'';position:absolute;left:16px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--col);box-shadow:0 0 0 4px var(--bg)}
+.phase h4{font-size:15px;font-weight:800;margin:6px 0 12px;line-height:1.3}
+.phase p{font-size:14px;line-height:1.55;margin:0 0 10px;padding-left:12px;border-left:2px solid color-mix(in srgb,var(--col) 55%,transparent)}
+.phase p:last-child{margin-bottom:0}
+.tl-line{height:2px;background:linear-gradient(90deg,var(--col),transparent);margin:0 0 20px;opacity:.5}
+.note{margin-top:18px;font-size:13.5px;color:var(--muted);font-style:italic}
+
+/* ---------- quote (hypothesis) ---------- */
+.quote{background:linear-gradient(135deg,color-mix(in srgb,var(--col) 14%,transparent),var(--card) 70%);border:1px solid color-mix(in srgb,var(--col) 40%,transparent);border-radius:16px;padding:28px 32px}
+.quote .q{margin-bottom:14px}
+.quote .a{font-size:clamp(16px,1.75vw,21px);line-height:1.6;font-weight:500}
+
+/* ---------- insights ---------- */
+.in-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.in-card{background:var(--card);border:1px solid color-mix(in srgb,var(--col) 42%,transparent);border-radius:14px;padding:22px 24px}
+.in-label{font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--col);margin-bottom:12px}
+.in-card p{font-size:15.5px;font-weight:550;line-height:1.6}
+
+/* ---------- nav chrome ---------- */
+.progress{position:fixed;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,#34d399,#3b82f6,#a78bfa);z-index:20;transition:width .3s}
+.nav{position:fixed;right:22px;bottom:18px;z-index:20;display:none;align-items:center;gap:10px;background:rgba(7,22,44,.82);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 16px}
+.js .nav{display:flex}
+.nav .count{font-size:12.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;min-width:48px;text-align:center}
+.nav button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav button:hover{background:rgba(255,255,255,.16)}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+@media (max-width:1000px){
+  .grid3,.grid4,.in-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .slide-in{padding:30px 20px 14px}
+  .grid2,.grid3,.grid4,.in-grid{grid-template-columns:1fr}
+  .nav{right:10px;bottom:10px}
+  .sf span:first-child{display:none}
+}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .js .deck{height:auto;overflow:visible}
+  .js .slide,.js .slide.active{display:flex;position:relative;min-height:0;page-break-after:always;break-after:page;animation:none}
+  .slide-in{height:auto;padding:14px 18px}
+  .sb{overflow:visible}
+  .nav,.progress{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main class="deck" id="deck">
+
+<!-- 1 · Title -->
+<section class="slide" style="--col:#3b82f6">
+  <div class="slide-in">
+    <div class="hero">
+      <span class="badge">Product Management Foundations &middot; Final Project</span>
+      <h1>My product</h1>
+      <a class="cta" href="https://github.com/Saikrishnamurthy/pm-final-project" target="_blank" rel="noopener">View the repo &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · The product -->
+<section class="slide" style="--col:#3b82f6">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">The product</div>
+      <h2>From problem to launch</h2>
+    </header>
+    <div class="sb">
+      <p class="lede">One product carried through every stage of the product development life cycle, one deliverable per module.</p>
+      <div class="grid3">
+        <button class="tile" type="button" data-go="3" style="--col:#34d399"><div class="th"><div class="tn">1 &middot; Module 1</div><div class="tt">Problem Hook &amp; Value Proposition</div></div></button>
+        <button class="tile" type="button" data-go="5" style="--col:#34d399"><div class="th"><div class="tn">1 &middot; Module 3</div><div class="tt">Data-Backed Hypothesis</div></div></button>
+        <button class="tile" type="button" data-go="12" style="--col:#22d3ee"><div class="th"><div class="tn">2 &middot; Module 2</div><div class="tt">Competitive Analysis &amp; Journey Map</div></div></button>
+        <button class="tile" type="button" data-go="15" style="--col:#60a5fa"><div class="th"><div class="tn">3 &middot; Module 4</div><div class="tt">Roadmap, PRD &amp; Prototype</div></div></button>
+        <button class="tile" type="button" data-go="18" style="--col:#3b82f6"><div class="th"><div class="tn">4 &middot; Module 5</div><div class="tt">Experimentation Plan</div></div></button>
+        <button class="tile" type="button" data-go="19" style="--col:#818cf8"><div class="th"><div class="tn">5 &middot; Module 6</div><div class="tt">GTM Launch Plan &amp; Success Dashboard</div></div></button>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 3 · Module 1 · Responses -->
+<section class="slide" style="--col:#34d399">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">1 &middot; Module 1</div>
+      <h2>Problem Hook &amp; Value Proposition</h2>
+      <div class="sub">Responses</div>
+    </header>
+    <div class="sb dense">
+      <div class="grid2">
+        <div class="qa"><div class="q">Chosen path, which scenario are you committing to? (StreamLine or RouteLogic, or your own):</div><div class="a"><p>RouteLogic Velocity (B2B)</p></div></div>
+        <div class="qa"><div class="q">Strategic crisis, based on the brief, if the company does nothing for 12 months, what happens to its market position?:</div><div class="a"><p>If we do nothing for 12 months, the company will lose its largest enterprise account to the leaner competitor it is trialing right now.</p></div></div>
+        <div class="qa wide"><div class="q">Moment of misery, what is the user likely doing outside the product (Google, spreadsheets, a competitor) because your tool isn’t serving them?:</div><div class="a"><p>The user is currently forced to step outside Routelogic to take decisions and actions while doing real-time coordination. Usage among the people responsible for real-time fleet coordination is declining sharply.</p></div></div>
+        <div class="qa wide"><div class="q">Problem hook, summarize the business risk and user pain into one urgent sentence.:</div><div class="a"><p>We must solve the risk of losing our largest enterprise account, and then the market, to leaner competitors by addressing the fact that real-time fleet coordinators, the 95% of customers who rely on RouteLogic daily, are slowed down by legacy features and the complexity of the features they never use.</p></div></div>
+        <div class="qa wide"><div class="q">Value proposition, based on the proposed initiative (Spotlight or Velocity), what is the new value and why is it urgent to launch now?:</div><div class="a"><p>For fleet coordinators and the enterprise accounts that depend on them, we will restore the speed of a simple core workflow and keep the enterprise capabilities available but out of the everyday user's way, because our largest customer is trialing a faster competitor now and every quarter of falling coordinator usage makes the switch easier to justify.</p></div></div>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 4 · Module 1 · Cold-read -->
+<section class="slide" style="--col:#34d399">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">1 &middot; Module 1</div>
+      <h2>Problem Hook &amp; Value Proposition</h2>
+      <div class="sub">Cold-read your own hook</div>
+    </header>
+    <div class="sb dense">
+      <div class="stack">
+        <div class="qa"><div class="q">Is the business risk high enough to justify a new initiative, a high-stakes threat, or a minor inconvenience?:</div><div class="a"><p>Yes. The largest enterprise account is actively trialing a competitor, and a regional manager says renewal is at risk because of the driver experience</p></div></div>
+        <div class="qa"><div class="q">Is the moment of misery a systemic problem or just an edge case?:</div><div class="a"><p>Systemic. The same behavior shows up across roles and failure types: drivers text dispatchers, dispatchers run WhatsApp as the real system, and 5 of 7 drivers carry paper manifests. Five distinct interviewees and several Critical and High bugs point the same way. The caveat is that the sample is small (12 notes and 10 bugs), so you can say it is a pattern but you can't yet say how common it is.</p></div></div>
+        <div class="qa"><div class="q">Does the value proposition actually remove the obstacle you identified, or is it a generic feature?:</div><div class="a"><p>Only partly, and this is where the hook is weakest. "Strip the noise and restore a simple core workflow" fixes the clutter problem: three taps, buried "Start Route", and onboarding. It does nothing for crashes, offline failure, silent photo upload failures, or the 8-15 minute sync lag, and those drive a large share of the workarounds. A stakeholder could fairly say that a cleaner screen on an app that crashes mid-route is still a broken app.</p></div></div>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 5 · Module 3 · Pre-work -->
+<section class="slide" style="--col:#34d399">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">1 &middot; Module 3</div>
+      <h2>Data-Backed Hypothesis</h2>
+      <div class="sub">Pre-work · Hypothesis check</div>
+    </header>
+    <div class="sb dense">
+      <div class="grid2">
+        <div class="qa"><div class="q">Role , who you are solving for (from M2):</div><div class="a"><p>Dispatcher or fleet coordinator handling real-time operations</p></div></div>
+        <div class="qa"><div class="q">Goal , what this user is ultimately trying to achieve:</div><div class="a"><p>Assign, reroute and track deliveries quickly with minimal clicks</p></div></div>
+        <div class="qa"><div class="q">Friction / moment of misery , the specific pain blocking their goal:</div><div class="a"><p>Admin-heavy, cluttered UI slows time-sensitive decisions</p></div></div>
+        <div class="qa"><div class="q">Current workaround , the external tool or manual process they rely on (M2):</div><div class="a"><p>Spreadsheets, phone calls, messaging apps, a leaner competitor tool</p></div></div>
+        <div class="qa"><div class="q">Problem Hook , your one-sentence framing of the business crisis (M1):</div><div class="a"><p>RouteLogic's feature sprawl has made it an administrative burden for daily users, putting its largest account and its core usage at risk.</p></div></div>
+        <div class="qa"><div class="q">Value Proposition , the outcome your initiative promised to deliver (M1):</div><div class="a"><p>RouteLogic Velocity strips legacy noise so coordinators run the fastest, simplest workflow while enterprise features stay out of the way.</p></div></div>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 6 · Module 3 · Read your data snapshots -->
+<section class="slide" style="--col:#34d399">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">1 &middot; Module 3</div>
+      <h2>Data-Backed Hypothesis</h2>
+      <div class="sub">Read your data snapshots</div>
+    </header>
+    <div class="sb tight">
+      <div class="grid3">
+        <div class="qa"><div class="q">Does the low adoption confirm your persona is burdened by tools they don’t use? Note whether the low scheduling adoption (42%) for coordinators matches your M2 moment of misery.:</div><div class="a"><p>Partly. Coordinators concentrate on three core features (Dispatch Board 91%, Route Optimizer 85%, Compliance 77%). Everything else is at or below 42%, and the headline AI ETAs sit at 23%. That fits "feature sprawl they don't use." But low adoption alone doesn't prove burden. Unused features may just be irrelevant to their role.</p><p>Scheduling at 42%: does it match my M2 misery? It adds nuance rather than confirming. It's the only non-core feature with meaningful coordinator use, and it's well below managers (79%).</p></div></div>
+        <div class="qa"><div class="q">Does the workflow data match the manual process or hack you documented in M2? Note whether the specific drop-offs or time gaps explain why your persona avoids the digital tool.:</div><div class="a"><p>Largely yes, and it sharpens it. The workflow collapses after route assignment: 71% reach it, 48% log compliance, 31% complete handoff, 18% file the report. The steps people skip are the administrative ones, which is where a coordinator would fall back on a spreadsheet, a call or a message. That is consistent with the M2 workaround of doing the "real" work in RouteLogic and the paperwork elsewhere.</p></div></div>
+        <div class="qa"><div class="q">Look at the CSAT heatmap. Which specific cell most directly maps to your persona’s friction? Note how the NPS trend justifies the urgency of your M1 Problem Hook.:</div><div class="a"><p>Cell: Coordinators × Compliance (2.2, Weak). Coordinators rate Core Dispatch at 4.1, so the pain is the mandatory admin layer, not the core. It also matches the biggest workflow leak: compliance logging takes 14.6 min vs a 3.0 benchmark, and only 48% complete it.</p><p>NPS and urgency: Coordinator NPS fell from +18 to -12, a 30-point collapse. Daily time lost rose from ~9 to 31 min, and 4 of 5 accounts now cite complexity as a churn reason (vs 1 of 8). That confirms the Problem Hook is a live retention risk, not a UX nuisance, especially with the largest account trialing a leaner competitor.</p></div></div>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 7 · Module 3 · Step 3 (evidence & persona) -->
+<section class="slide" style="--col:#34d399">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">1 &middot; Module 3</div>
+      <h2>Data-Backed Hypothesis</h2>
+      <div class="sub">Step 3 · Craft your hypothesis</div>
+    </header>
+    <div class="sb dense">
+      <div class="grid2">
+        <div class="qa"><div class="q">Qualitative evidence (from M2) , quote the specific friction / moment of misery for your persona:</div><div class="a"><p>Coordinators say compliance logging, shift handoff and daily reporting feel like "administrative burden that slows their most time-sensitive work," so they do the real-time dispatching in RouteLogic and push the paperwork into spreadsheets, calls and messages.</p></div></div>
+        <div class="qa"><div class="q">Quantitative evidence (from M3) , name the metric or data point that confirms the pain; cite the number:</div><div class="a"><p>Coordinators take 14.6 min to log compliance checks vs a 3.0 min benchmark (nearly 5x), and only 48% complete that step, down from 71% at route assignment. Coordinator CSAT for Compliance is 2.2/5, and coordinator NPS fell from +18 to -12.</p></div></div>
+        <div class="qa wide"><div class="q">Persona , role, goal, and the friction you confirmed in the reconciliation steps:</div><div class="a"><p>Persona: Fleet Coordinator at a regional delivery operation.</p><p>Goal: Assign, reroute and hand off deliveries quickly and keep the fleet moving in real time.</p><p>Confirmed friction: The mandatory admin chain after route assignment. Compliance logging takes 14.6 min vs a 3.0 benchmark, and completion falls from 71% to 48% to 31% (handoff) to 18% (report). Core Dispatch is rated 4.1, but Compliance is 2.2, so the pain is the admin layer, not the core product.</p></div></div>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 8 · Module 3 · Step 3 (problem & outcome) -->
+<section class="slide" style="--col:#34d399">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">1 &middot; Module 3</div>
+      <h2>Data-Backed Hypothesis</h2>
+      <div class="sub">Step 3 · Craft your hypothesis</div>
+    </header>
+    <div class="sb dense">
+      <div class="stack">
+        <div class="qa"><div class="q">Problem you are solving , one sentence describing the specific friction this initiative removes:</div><div class="a"><p>Fleet coordinators lose about 31 minutes a day because RouteLogic's compliance, handoff and reporting steps are so slow and cluttered that they skip them or move them to manual workarounds.</p></div></div>
+        <div class="qa"><div class="q">Strategic outcome , what behaviour change do you expect, and how does it map to retention / revenue / churn?:</div><div class="a"><p>Expected behavior change: Coordinators complete the full daily workflow (compliance, handoff, report) inside RouteLogic instead of dropping to spreadsheets and calls. Completion rises from 31% at handoff toward the benchmark, and time on compliance falls from 14.6 min toward 3 min.</p><p>Business mapping:</p><p>Retention: Faster, simpler daily work lifts coordinator NPS back from -12, which reduces the complexity-driven churn risk (4 of 5 accounts cite it).</p><p>Churn: Keeping the largest enterprise account off the leaner competitor protects its renewal.</p><p>Revenue: Retained accounts keep their contract revenue, and a simplified core strengthens the case for expansion, since managers keep the full admin features.</p></div></div>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 9 · Module 3 · Metrics -->
+<section class="slide" style="--col:#34d399">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">1 &middot; Module 3</div>
+      <h2>Data-Backed Hypothesis</h2>
+      <div class="sub">Step 3 · Craft your hypothesis</div>
+    </header>
+    <div class="sb dense">
+      <div class="grid2">
+        <div class="qa"><div class="q">Primary success metric (initiative signal) , the leading indicator that tells you the gap is closing:</div><div class="a"><p>Primary success metric: Coordinator daily workflow completion rate, meaning the share of coordinators who finish the full chain (route assignment through compliance, handoff and report) inside RouteLogic.</p><p>Baseline to target: Handoff completion is 31% today and report filing is 18%. Track movement toward the benchmark.</p><p>Supporting signal: Compliance logging time falling from 14.6 min toward the 3.0 min benchmark.</p></div></div>
+        <div class="qa"><div class="q">Guardrail metric (product signal) , the metric that must NOT drop; it protects your existing base:</div><div class="a"><p>Guardrail metric: Manager satisfaction and usage of the Financial Reporting Suite and compliance features (Reporting CSAT 4.5, Compliance CSAT 3.9; Reporting adoption 86% among managers).</p><p>Why: Simplifying the frontline workflow must not strip or degrade the enterprise capabilities that managers rely on and that justify the contract.</p><p>Secondary guardrail: Coordinator Core Dispatch CSAT (4.1) and Live Dispatch Board adoption (91%), so the strongest part of the product isn't harmed.</p></div></div>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 10 · Module 3 · Decision window -->
+<section class="slide" style="--col:#34d399">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">1 &middot; Module 3</div>
+      <h2>Data-Backed Hypothesis</h2>
+      <div class="sub">Step 3 · Craft your hypothesis</div>
+    </header>
+    <div class="sb dense">
+      <div class="qa"><div class="q">Decision window , how much time or data before you scale, pivot, or kill? minimum threshold to proceed?:</div><div class="a"><p>Decision window: 6 weeks of pilot data with a cohort of coordinators (about 2 full shift cycles per week, enough to see weekly workflow patterns). These numbers are my proposal, so adjust them to your pilot size.</p><p>Minimum threshold to scale:</p><p>Handoff completion rises from 31% to at least 50%.</p><p>Compliance logging time falls from 14.6 min to 8 min or less (roughly halfway to the 3.0 benchmark).</p><p>Guardrails hold: manager Reporting and Compliance CSAT stay at or above 4.5 and 3.9, and Core Dispatch CSAT stays at 4.1 or above.</p><p>Pivot: If time drops but completion doesn't move, the friction is elsewhere (likely handoff or reporting), so refocus there.</p><p>Kill: If neither metric improves meaningfully after 6 weeks, or a guardrail drops, stop and rethink the approach.</p></div></div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 11 · Module 3 · Hypothesis -->
+<section class="slide" style="--col:#34d399">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">1 &middot; Module 3</div>
+      <h2>Data-Backed Hypothesis</h2>
+      <div class="sub">Step 3 · Craft your hypothesis</div>
+    </header>
+    <div class="sb">
+      <div class="quote"><div class="q">Draft your full hypothesis sentence , one to three sentences; quote the metric, name the persona, name the outcome:</div><div class="a"><p>Based on M2 research showing coordinators skip or move compliance, handoff and reporting work outside RouteLogic, and on data showing compliance logging takes 14.6 min vs a 3.0 min benchmark (Compliance CSAT 2.2, coordinator NPS down from +18 to -12), I believe that simplifying the post-assignment admin workflow for fleet coordinators will result in coordinators completing their full daily workflow inside RouteLogic, as measured by a 19-point increase (31% to 50%) in shift handoff completion. It will protect manager Reporting CSAT (4.5), manager Compliance CSAT (3.9) and coordinator Core Dispatch CSAT (4.1), and will make a go/no-go decision after 6 weeks of pilot data.</p><p>The 50% target and 6-week window are my proposals, so change them if your pilot differs.</p></div></div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 12 · Module 2 · Responses -->
+<section class="slide" style="--col:#22d3ee">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">2 &middot; Module 2</div>
+      <h2>Competitive Analysis &amp; Journey Map</h2>
+      <div class="sub">Responses</div>
+    </header>
+    <div class="sb dense">
+      <div class="grid3">
+        <div class="qa"><div class="q">Role, who are you solving for? (the specific user segment or profile):</div><div class="a"><p>A frontline delivery driver completing stops on regional routes, often one-handed at a doorstep.</p></div></div>
+        <div class="qa"><div class="q">Goal, what is this user ultimately trying to achieve?:</div><div class="a"><p>To complete each stop and start the next one quickly, without the app slowing them down or losing their route.</p></div></div>
+        <div class="qa"><div class="q">Friction, the main barrier (moment of misery) stopping them from succeeding:</div><div class="a"><p>Marking a stop delivered takes three taps across three screens, with "Start Route" buried under features they never use, so they text their dispatcher instead (UXR-01, UXR-11, BUG-2055).</p></div></div>
+        <div class="qa wide"><div class="q">External tools, the outside platforms or tools the user is forced to use:</div><div class="a"><p>Text messages to the dispatcher: The driver reports a delivery by text instead of tapping through three screens (UXR-01).</p><p>WhatsApp group: The dispatcher says the team keeps one as "the real system" (UXR-02). That quote is from a dispatcher, so I'm assuming drivers use the group too.</p><p>Paper manifest: Five of seven drivers in the focus group carry one in case the app dies (UXR-12).</p><p>Morning route screenshots: A rural driver screenshots the route every day because the stop list won't load offline (UXR-06).</p><p>Phone calls to the office: After a crash, a driver had the stops read out to them, which cost about twenty minutes (UXR-03).</p></div></div>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 13 · Module 2 · Process -->
+<section class="slide" style="--col:#22d3ee">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">2 &middot; Module 2</div>
+      <h2>Competitive Analysis &amp; Journey Map</h2>
+      <div class="sub">Responses</div>
+    </header>
+    <div class="sb dense">
+      <div class="qa"><div class="q">The process, the 3 to 5 manual steps the user takes to get the job done:</div><div class="a"><p>1. Skip the app at the doorstep.</p><p>2. Text the dispatcher. They message "stop done" instead (UXR-01). This is the core hack, and the report now lives outside RouteLogic.</p><p>Find the next stop from a backup. The driver opens a screenshot taken that morning or the paper manifest, because the app may be buried, offline or crashed (UXR-06, UXR-12).</p><p>Reach for the phone when the route breaks. If the app crashes or a reassignment doesn't show up, they call or message the office to get the stops (UXR-03, UXR-02). The reassignment case is inferred from the dispatcher's quote.</p><p>Wait for the dispatcher to update the board by hand. The dispatcher has to reconcile texts with a dashboard that already lags 20-60 minutes (UXR-09, BUG-2072). The notes don't describe this step directly.</p></div></div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 14 · Module 2 · Frustration, evidence, journey map -->
+<section class="slide" style="--col:#22d3ee">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">2 &middot; Module 2</div>
+      <h2>Competitive Analysis &amp; Journey Map</h2>
+      <div class="sub">Responses</div>
+    </header>
+    <div class="sb dense">
+      <div class="stack">
+        <div class="qa"><div class="q">Core frustration, the exact moment the process feels most “broken”:</div><div class="a"><p>The moment a driver finishes a delivery at the doorstep, one-handed and often in the rain, and the app demands three taps across three screens to mark it done, so they text the dispatcher instead.</p></div></div>
+        <div class="qa"><div class="q">The evidence, a specific quote or behavior from the research that proves this:</div><div class="a"><p>it happens on every stop, and it's where the driver stops using RouteLogic as the system of record (UXR-01, BUG-2055).</p><p>Backing behavior: BUG-2055 (High) confirms "Mark delivered" takes 3 taps across 3 screens with no single-tap option. It is logged as the top frontline complaint driving off-platform workarounds.</p></div></div>
+        <div class="qa"><div class="q">Your journey map, a shareable link, or the map file you committed (e.g. journey-map.html):</div><div class="a"><p>02-discovery/journey-map.md</p></div></div>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 15 · Module 4 · Strategic anchors -->
+<section class="slide" style="--col:#60a5fa">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">3 &middot; Module 4</div>
+      <h2>Roadmap, PRD &amp; Prototype</h2>
+      <div class="sub">Feature Roadmap, Module 4 · RouteLogic Velocity</div>
+    </header>
+    <div class="sb tight">
+      <div class="qa" style="margin-bottom:14px"><div class="q">Team:</div><div class="a"><p>2 engineers + 1 designer + 1 CS lead</p></div></div>
+      <div class="block-title">Strategic anchors</div>
+      <div class="grid2">
+        <div class="qa"><div class="q">Persona:</div><div class="a"><p>A real-time fleet dispatcher who reassigns routes and tracks drivers live.</p></div></div>
+        <div class="qa"><div class="q">Moment of misery:</div><div class="a"><p>A driver finishes a delivery at the doorstep, one-handed and often in the rain, and the app demands three taps across three screens to mark it done, so they text the dispatcher instead (UXR-01, BUG-2055).</p></div></div>
+        <div class="qa"><div class="q">Primary metric:</div><div class="a"><p>Primary metric (leading indicator): the share of delivered stops marked complete in the app by drivers, instead of by text or phone.  Why it fits: It measures the exact workaround in your friction, where drivers text because three taps is too slow. It moves quickly after a release, and it ties to the business risk, because a product that records the work is one that gets renewed. Why "leading": Renewal and churn take months to show up, while this shifts within weeks. Gap to fill: The research gives no baseline for it, so you need to measure how many stops are marked in-app today.  Alternative: the median time to mark a stop delivered. It's easier to measure, but it doesn't show whether drivers have stopped texting.  Guardrail to pair with it (Module 3): keep enterprise admin feature usage stable, so simplifying doesn't hurt the buyers.</p></div></div>
+        <div class="qa"><div class="q">Guardrail:</div><div class="a"><p>Guardrail metric (M3): weekly usage of admin and reporting features by enterprise accounts must not drop.  Why: Simplifying for drivers must not weaken the depth that enterprise buyers pay for (UXR-10). Second guardrail to consider: the share of stops marked delivered by mistake. A one-tap button makes accidental taps more likely, so this checks that speed doesn't cost accuracy</p></div></div>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 16 · Module 4 · Scoring -->
+<section class="slide" style="--col:#60a5fa">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">3 &middot; Module 4</div>
+      <h2>Roadmap, PRD &amp; Prototype</h2>
+      <div class="sub">Scoring</div>
+    </header>
+    <div class="sb">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Feature</th><th>Value</th><th>Effort</th><th>Quadrant</th><th>Decision</th><th>Rationale</th></tr></thead>
+          <tbody>
+            <tr><td class="feat">B1 One-Click Compliance Checklist</td><td class="num">4</td><td class="num">2</td><td><span class="pill p-qw">Quick Win</span></td><td><span class="pill d-cut">Cut</span></td><td>Not in the research, and it doesn't move in-app stop completion.</td></tr>
+            <tr><td class="feat">B2 Smart Daily Report Auto-Fill</td><td class="num">1</td><td class="num">3</td><td><span class="pill p-ts">Time Sinker</span></td><td><span class="pill d-cut">Cut</span></td><td>Reporting convenience for admins, away from the core friction.</td></tr>
+            <tr><td class="feat">B3 Shift Handoff Wizard</td><td class="num">4</td><td class="num">3</td><td><span class="pill p-mp">Major Project</span></td><td><span class="pill d-next">Next</span></td><td>Not in the research, and it doesn't move in-app stop completion.</td></tr>
+            <tr><td class="feat">B4 Mobile-First Coordinator Dashboard</td><td class="num">2</td><td class="num">4</td><td><span class="pill p-ts">Time Sinker</span></td><td><span class="pill d-cut">Cut</span></td><td>Two-tap speed is the right idea, but it's for coordinators, not the driver's delivery ste</td></tr>
+            <tr><td class="feat">B5 Step Progress Indicator</td><td class="num">4</td><td class="num">3</td><td><span class="pill p-mp">Major Project</span></td><td><span class="pill d-next">Next</span></td><td>Cheap, but it doesn't touch the three-tap friction.</td></tr>
+            <tr><td class="feat">B6 Driver Alert Notifications</td><td class="num">4</td><td class="num">2</td><td><span class="pill p-qw">Quick Win</span></td><td><span class="pill d-now">Now</span></td><td>Reroute alerts address stale routes (UXR-02, BUG-2044), which support in-app use, but they don't directly raise stop completion.</td></tr>
+            <tr><td class="feat">B7 Contextual AI ETA Display</td><td class="num">2</td><td class="num">3</td><td><span class="pill p-ts">Time Sinker</span></td><td><span class="pill d-cut">Cut</span></td><td>New AI feature with 11% adoption; the focus group ranked speed above new features (UXR-12).</td></tr>
+            <tr><td class="feat">B8 Fleet Analytics Manager View</td><td class="num">1</td><td class="num">4</td><td><span class="pill p-ts">Time Sinker</span></td><td><span class="pill d-cut">Cut</span></td><td>A classic Sales/exec request that adds more of what's cluttering the product.</td></tr>
+            <tr><td class="feat">B9 Compliance Audit Trail Export</td><td class="num">1</td><td class="num">2</td><td><span class="pill p-fi">Fill-In</span></td><td><span class="pill d-later">Later</span></td><td>Enterprise depth with no driver impact. Keep it available, don't build it now.</td></tr>
+            <tr><td class="feat">B10 In-App Coordinator Training</td><td class="num">2</td><td class="num">2</td><td><span class="pill p-fi">Fill-In</span></td><td><span class="pill d-later">Later</span></td><td>Onboarding pain exists (UXR-08), but for drivers, not coordinators.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 17 · Module 4 · Lanes -->
+<section class="slide" style="--col:#60a5fa">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">3 &middot; Module 4</div>
+      <h2>Roadmap, PRD &amp; Prototype</h2>
+      <div class="sub">Feature Roadmap, Module 4 · RouteLogic Velocity</div>
+    </header>
+    <div class="sb">
+      <div class="grid4">
+        <div class="lane" style="--lc:#34d399"><h4>NOW, Pilot (4 weeks, 3 accounts)</h4><ul>
+          <li><strong>B6 Driver Alert Notifications</strong>, Reroute alerts address stale routes (UXR-02, BUG-2044), which support in-app use, but they don't directly raise stop completion.</li>
+        </ul></div>
+        <div class="lane" style="--lc:#60a5fa"><h4>NEXT, GA Release (weeks 5-8)</h4><ul>
+          <li><strong>B3 Shift Handoff Wizard</strong>, Not in the research, and it doesn't move in-app stop completion.</li>
+          <li><strong>B5 Step Progress Indicator</strong>, Cheap, but it doesn't touch the three-tap friction.</li>
+        </ul></div>
+        <div class="lane" style="--lc:#a5b4fc"><h4>LATER, backlog</h4><ul>
+          <li><strong>B9 Compliance Audit Trail Export</strong>, Enterprise depth with no driver impact. Keep it available, don't build it now.</li>
+          <li><strong>B10 In-App Coordinator Training</strong>, Onboarding pain exists (UXR-08), but for drivers, not coordinators.</li>
+        </ul></div>
+        <div class="lane" style="--lc:#f87171"><h4>✂ Cut List</h4><ul>
+          <li><strong>B1 One-Click Compliance Checklist</strong>, Not in the research, and it doesn't move in-app stop completion.</li>
+          <li><strong>B2 Smart Daily Report Auto-Fill</strong>, Reporting convenience for admins, away from the core friction.</li>
+          <li><strong>B4 Mobile-First Coordinator Dashboard</strong>, Two-tap speed is the right idea, but it's for coordinators, not the driver's delivery ste</li>
+          <li><strong>B7 Contextual AI ETA Display</strong>, New AI feature with 11% adoption; the focus group ranked speed above new features (UXR-12).</li>
+          <li><strong>B8 Fleet Analytics Manager View</strong>, A classic Sales/exec request that adds more of what's cluttering the product.</li>
+        </ul></div>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 18 · Module 5 -->
+<section class="slide" style="--col:#3b82f6">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">4 &middot; Module 5</div>
+      <h2>Experimentation Plan</h2>
+    </header>
+    <div class="sb">
+      <p class="lead missing">Not filled in yet</p>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 19 · Module 6 · GTM overview + Goal & Audience -->
+<section class="slide" style="--col:#818cf8">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">5 &middot; Module 6</div>
+      <h2>GTM Launch Plan &amp; Success Dashboard</h2>
+      <div class="sub">GTM Launch Plan, RouteLogic (B2B)</div>
+    </header>
+    <div class="sb tight">
+      <div class="tbl-wrap" style="margin-bottom:6px">
+        <table>
+          <thead><tr><th>Field</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td class="feat">Feature</td><td><em>(not filled in)</em></td></tr>
+            <tr><td class="feat">Goal</td><td>Engagement</td></tr>
+            <tr><td class="feat">Launch tier</td><td>L, Multi-channel</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="block-title">Goal &amp; Audience</div>
+      <div class="grid2">
+        <div class="qa"><div class="q">Goal:</div><div class="a"><p>Engagement, One-Tap Deliver is for drivers at accounts that already have RouteLogic, so there's nothing to acquire. The problem is that drivers have stopped using the app for the one action they repeat all day and text their dispatcher instead (UXR-01, BUG-2055). Deepening adoption means moving that behavior back into the app, which is exactly what your primary metric measures: the share of stops marked complete in-app. It also matters now because falling usage is what puts the largest account's renewal at risk (UXR-10), and an acquisition goal wouldn't address that.</p></div></div>
+        <div class="qa"><div class="q">Target audience:</div><div class="a"><p>Frontline delivery drivers on regional routes at the 3 pilot accounts, often one-handed at a doorstep.</p><p>Primary segment: Drivers who now text their dispatcher to report deliveries instead of using the app (UXR-01).</p><p>Secondary audience: The dispatchers who receive those texts, and the ops and regional managers who decide renewals (UXR-02, UXR-04, UXR-10). Drivers use the feature, but managers see the result.</p></div></div>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 20 · Module 6 · Launch Tier -->
+<section class="slide" style="--col:#818cf8">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">5 &middot; Module 6</div>
+      <h2>GTM Launch Plan &amp; Success Dashboard</h2>
+      <div class="sub">Launch Tier</div>
+    </header>
+    <div class="sb dense">
+      <div class="stack">
+        <div class="qa"><div class="a"><p><strong>L, Multi-channel</strong>, Reach: The pilot covers drivers at 3 accounts. The scenario says 95% of customers rely on RouteLogic daily, so the same behavior, texting instead of tapping, is likely to be common beyond the pilot. This is an inference, and the pilot baseline will show how widespread it is.</p></div></div>
+        <div class="qa"><div class="a"><p>Revenue impact: The revenue at stake is renewal, not new sales. The regional manager says driver experience is dragging down adoption and putting renewal at risk (UXR-10), and the largest account is trialing a leaner competitor (UXR-04). I have no account values, so add the pilot accounts' annual contract value if you can get it. Without that figure, argue from "largest enterprise account" alone and don't state a number.</p></div></div>
+        <div class="qa"><div class="a"><p>What silence would risk: If drivers aren't told about the change, they keep texting out of habit, the metric doesn't move, and the competitor trial continues to look like a faster tool. A launch with no announcement also gives the CS lead no basis to show the account that the problem was fixed.</p></div></div>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 21 · Module 6 · Channels + Enablement -->
+<section class="slide" style="--col:#818cf8">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">5 &middot; Module 6</div>
+      <h2>GTM Launch Plan &amp; Success Dashboard</h2>
+      <div class="sub">Channels</div>
+    </header>
+    <div class="sb dense">
+      <div class="grid3">
+        <div class="qa"><div class="a"><p>1. <strong>Owned: In-house App</strong></p></div></div>
+        <div class="qa"><div class="a"><p>2. <strong>Owned: In-house App</strong></p></div></div>
+        <div class="qa"><div class="a"><p>3. <strong>Owned: In-house App</strong></p></div></div>
+      </div>
+      <div class="block-title" style="margin-top:26px">Enablement &amp; Assets</div>
+      <div class="qa"><div class="a"><p>Assets to build</p><p>In-app announcement and a one-time highlight on the Delivered button.</p><p>One-page quick guide for drivers (screenshot of the button and the Undo step).</p><p>Dispatcher note: "mark it in the app" instead of replying to texts.</p><p>CS briefing deck, 3 to 5 slides, with the before/after tap count.</p><p>Support FAQ.</p><p>Baseline and weekly pilot report template for the metric and both guardrails.</p></div></div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 22 · Module 6 · Ownership & budget -->
+<section class="slide" style="--col:#818cf8">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">5 &middot; Module 6</div>
+      <h2>GTM Launch Plan &amp; Success Dashboard</h2>
+      <div class="sub">Ownership, Budget &amp; Timeline</div>
+    </header>
+    <div class="sb dense">
+      <div class="qa"><div class="q">Ownership &amp; budget:</div><div class="a"><p>Owners</p><p>Baseline of in-app completion at the 3 accounts, CS briefings, dispatcher talk track: CS lead [name]</p><p>In-app announcement and Delivered button highlight: Engineer 1 [name]</p><p>Driver quick guide and CS deck design: Designer [name]</p><p>Support FAQ, pilot metric and guardrail report, renewal story: PM [your name]</p><p>I moved the FAQ to you so the CS lead isn't overloaded.</p><p>Extra cost: None. Every channel is owned or earned and the assets come from the existing team, so write "no paid spend; internal time only."</p><p>Asset gaps:</p><p>No named account manager for the renewal story.</p><p>No localization budget if drivers at any pilot account don't work in English. I don't know whether that applies.</p></div></div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 23 · Module 6 · Timeline -->
+<section class="slide" style="--col:#818cf8">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">5 &middot; Module 6</div>
+      <h2>GTM Launch Plan &amp; Success Dashboard</h2>
+      <div class="sub">Timeline:</div>
+    </header>
+    <div class="sb">
+      <div class="tl-line"></div>
+      <div class="grid3">
+        <div class="phase"><h4>Phase 1: Beta (pilot, weeks 1-4)</h4>
+          <p>Before release: CS lead measures the in-app completion baseline at the 3 accounts, and CS briefs dispatchers and managers.</p>
+          <p>Release: One-Tap Deliver goes live to the pilot drivers, with the in-app announcement and the quick guide.</p>
+          <p>Weekly: PM reports the primary metric and both guardrails, and CS collects accidental-tap feedback.</p>
+        </div>
+        <div class="phase"><h4>Phase 2: Launch moment (week 5)</h4>
+          <p>Decision: Pilot read-out, then go or no-go for wider release based on the metric and guardrails.</p>
+          <p>If go: Roll out to the GA release (weeks 5-8 on your roadmap), with the renewal story shared with the at-risk account and the Support FAQ live.</p>
+        </div>
+        <div class="phase"><h4>Phase 3: Post-launch (weeks 6-8 and beyond)</h4>
+          <p>Track: The primary metric and guardrails continue weekly, and mistaken-completion reports are reviewed.</p>
+          <p>Follow up: Collect driver and dispatcher feedback, then use it to decide on the "Next" items (offline cache, auto-advance).</p>
+          <p>Close the loop: Show the account the before-and-after completion rate.</p>
+        </div>
+      </div>
+      <p class="note">The dates assume your pilot starts the week the feature ships. Adjust them if the start date moves.</p>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 24 · Module 6 · Success Metrics -->
+<section class="slide" style="--col:#818cf8">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">5 &middot; Module 6</div>
+      <h2>GTM Launch Plan &amp; Success Dashboard</h2>
+      <div class="sub">Success Metrics</div>
+    </header>
+    <div class="sb tight">
+      <div class="grid2">
+        <div class="qa"><div class="q">Metrics:</div><div class="a"><p>Your goal is deepening adoption, so these metrics measure behavior inside the app, not reach or sign-ups.</p><p>In-app completion rate (primary): the share of delivered stops marked complete in the app instead of by text or phone. Compare against the baseline the CS lead measures before release.</p><p>Active driver adoption: the share of pilot drivers who complete at least one stop with One-Tap Deliver each week. It shows whether the habit is spreading beyond a few drivers.</p><p>Mistaken-completion rate (guardrail): the share of stops marked delivered by mistake, using Undo use and later corrections as a signal. It must not rise above the pre-pilot baseline.</p><p>Enterprise admin and reporting usage is your other guardrail. Report it alongside these, but it doesn't measure whether adoption deepened.</p></div></div>
+        <div class="stack">
+          <div class="qa"><div class="q">Bad signal to watch for:</div><div class="a"><p>Bad signal to watch for: the in-app completion rate rises while the mistaken-completion rate rises with it, for example a jump in Undo use or in stops reopened after the window.  That pattern means the one-tap button is boosting the metric by capturing accidental taps, not by recovering the texting habit. A clean rise in completions on its own can hide it, so always read the two numbers together.  Related warning: the in-app rate stays flat while dispatchers keep receiving texts. That means the habit hasn't moved, and the fix is more enablement, not a different feature.</p></div></div>
+          <div class="qa"><div class="q">Likely post-launch decision:</div><div class="a"><p>Most likely post-launch decision: Expand One-Tap Deliver beyond the 3 pilot accounts to the GA release, if the in-app completion rate rose against the baseline and the mistaken-completion rate and admin usage held.  The decision that would change it: If the metric rose but mistaken completions also rose, iterate before expanding, for example by lengthening the Undo window or adding a safeguard on the button.  What the pilot read-out would also inform: whether to promote auto-advance or the offline cache from "Next", depending on what drivers and dispatchers report.</p></div></div>
+        </div>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+<!-- 25 · Individual insights -->
+<section class="slide" style="--col:#a78bfa">
+  <div class="slide-in">
+    <header class="sh">
+      <div class="kicker">Module 6</div>
+      <h2>Individual Insights</h2>
+    </header>
+    <div class="sb">
+      <p class="lede">Where the work was hardest, the moment my thinking changed, and what I learned.</p>
+      <div class="in-grid">
+        <div class="in-card" style="--col:#22d3ee"><div class="in-label">Friction points</div><p>My problem hook said fleet coordinators were slowed down by legacy features. When I chose a persona, the research pointed to drivers and dispatchers, and the pain was as much about crashes, offline failure and sync lag as about clutter. I had to rewrite my own hook. The AI synthesis also rated the dispatcher's distrust of the board as Medium, even though it had pushed the team onto WhatsApp.</p></div>
+        <div class="in-card" style="--col:#a78bfa"><div class="in-label">Aha moment</div><p>A faster button is not automatically a better product. One-tap deliver could raise my primary metric while causing more mistaken completions, so I made Undo a Must and added a second guardrail. Without that, I'd have shipped a win on one number and a failure on another.</p></div>
+        <div class="in-card" style="--col:#fbbf24"><div class="in-label">Key learnings</div><p>Workarounds are the evidence: texts, WhatsApp, paper manifests and screenshots showed what the product was failing at better than any single bug did. AI is a good first pass, but it scores by bug severity, so I had to audit it against what the users actually did. Scoping is also a matter of saying no: I cut anything that didn't address the doorstep moment.</p></div>
+      </div>
+    </div>
+    <footer class="sf"><span>Product Management Foundations &middot; Final Project</span></footer>
+  </div>
+</section>
+
+</main>
+
+<nav class="nav" aria-label="Slide navigation">
+  <button type="button" id="prev" aria-label="Previous slide">&larr;</button>
+  <span class="count" id="count" aria-live="polite"></span>
+  <button type="button" id="next" aria-label="Next slide">&rarr;</button>
+</nav>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  root.classList.remove('no-js');
+  root.classList.add('js');
+
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var current = 0;
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var count = document.getElementById('count');
+  var bar = document.getElementById('progress');
+
+  function clamp(n) { return Math.max(0, Math.min(total - 1, n)); }
+
+  function show(n, updateHash) {
+    current = clamp(n);
+    slides.forEach(function (s, i) {
+      var on = i === current;
+      s.classList.toggle('active', on);
+      s.setAttribute('aria-hidden', on ? 'false' : 'true');
+    });
+    var sb = slides[current].querySelector('.sb');
+    if (sb) { sb.scrollTop = 0; }
+    count.textContent = (current + 1) + ' / ' + total;
+    bar.style.width = (((current + 1) / total) * 100) + '%';
+    prev.disabled = current === 0;
+    next.disabled = current === total - 1;
+    if (updateHash !== false) {
+      try { history.replaceState(null, '', '#' + (current + 1)); } catch (e) { /* ignore */ }
+    }
+  }
+
+  prev.addEventListener('click', function () { show(current - 1); });
+  next.addEventListener('click', function () { show(current + 1); });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (el) {
+    el.addEventListener('click', function () {
+      show(parseInt(el.getAttribute('data-go'), 10) - 1);
+    });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) { return; }
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') { return; }
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown': case ' ':
+        if (e.key === ' ' && (tag === 'BUTTON' || tag === 'A')) { return; }
+        e.preventDefault(); show(current + 1); break;
+      case 'ArrowLeft': case 'PageUp':
+        e.preventDefault(); show(current - 1); break;
+      case 'Home': e.preventDefault(); show(0); break;
+      case 'End': e.preventDefault(); show(total - 1); break;
+    }
+  });
+
+  var sx = 0, sy = 0;
+  document.addEventListener('touchstart', function (e) {
+    sx = e.changedTouches[0].clientX; sy = e.changedTouches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    var dx = e.changedTouches[0].clientX - sx;
+    var dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      show(current + (dx < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
+  window.addEventListener('hashchange', function () {
+    var n = parseInt(location.hash.replace('#', ''), 10);
+    if (!isNaN(n)) { show(n - 1, false); }
+  });
+
+  var start = parseInt(location.hash.replace('#', ''), 10);
+  show(isNaN(start) ? 0 : start - 1, false);
+})();
+</script>
+</body>
+</html>
